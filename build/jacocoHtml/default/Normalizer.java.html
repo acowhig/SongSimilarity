@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Normalizer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SongSimilarity</a> &gt; <a href="index.source.html" class="el_package">default</a> &gt; <span class="el_source">Normalizer.java</span></div><h1>Normalizer.java</h1><pre class="source lang-java linenums">import java.util.Map;
+import java.util.TreeMap;
+
+<span class="nc" id="L4">public class Normalizer {</span>
+
+    /**Calculates the zscore based on the rating, mean, and standard deviation of a songs ratings
+     * 
+     * @param rating The rating of the song
+     * @param mean The mean of the song ratings
+     * @param standardDeviation The standard deviation of the song ratings
+     * @return The z score of the song ratings
+     */
+    public static double zScore(double value, double mean, double standardDeviation) {
+<span class="fc bfc" id="L14" title="All 2 branches covered.">        if (standardDeviation == 0.0) {</span>
+<span class="fc" id="L15">            throw new IllegalArgumentException(&quot;Error: Standard deviation is zero&quot;);</span>
+        }
+<span class="fc" id="L17">        return (value - mean) / standardDeviation;</span>
+    }
+
+    /**
+     * Creates a tree map based on the normalized user values
+     * 
+     * @param usersToRatings A nested map of users and their ratings of different songs
+     * @return A tree map of normalized user values
+     */
+    public static Map&lt;String, Map&lt;String,Double&gt;&gt; normalize(Map&lt;String, Map&lt;String, Integer&gt;&gt; usersToRatings) {
+<span class="fc" id="L27">        Map&lt;String, Map&lt;String,Double&gt;&gt; normalized = new TreeMap&lt;&gt;();</span>
+        
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        for (Map.Entry&lt;String, Map&lt;String, Integer&gt;&gt; userEntry : usersToRatings.entrySet()) {</span>
+<span class="fc" id="L30">            Map&lt;String, Integer&gt; ratings = userEntry.getValue();</span>
+
+<span class="fc" id="L32">            StatisticsCalculator statistics = new StatisticsCalculator();</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">            for (double rating : ratings.values()) {</span>
+<span class="fc" id="L34">                statistics.addVariable(rating);</span>
+<span class="fc" id="L35">            }</span>
+<span class="fc" id="L36">            double mean = statistics.getMean();</span>
+<span class="fc" id="L37">            double standardDeviation = statistics.getStandardDeviation();</span>
+
+<span class="fc" id="L39">            Map&lt;String, Double&gt; normalizedUser = new TreeMap&lt;&gt;();</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">            for (Map.Entry&lt;String, Integer&gt; songEntry : ratings.entrySet()) {</span>
+<span class="fc" id="L41">                normalizedUser.put(songEntry.getKey(), zScore(songEntry.getValue(), mean, standardDeviation));</span>
+<span class="fc" id="L42">            }</span>
+<span class="fc" id="L43">            normalized.put(userEntry.getKey(), normalizedUser);</span>
+<span class="fc" id="L44">        }</span>
+<span class="fc" id="L45">        return normalized;</span>
+    }
+
+    public static Map&lt;String, Map&lt;String,Double&gt;&gt; normalizeDouble(Map&lt;String, Map&lt;String, Double&gt;&gt; usersToRatings) {
+<span class="fc" id="L49">        Map&lt;String, Map&lt;String,Double&gt;&gt; normalized = new TreeMap&lt;&gt;();</span>
+        
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        for (Map.Entry&lt;String, Map&lt;String, Double&gt;&gt; userEntry : usersToRatings.entrySet()) {</span>
+<span class="fc" id="L52">            Map&lt;String, Double&gt; ratings = userEntry.getValue();</span>
+
+<span class="fc" id="L54">            StatisticsCalculator statistics = new StatisticsCalculator();</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">            for (double rating : ratings.values()) {</span>
+<span class="fc" id="L56">                statistics.addVariable(rating);</span>
+<span class="fc" id="L57">            }</span>
+<span class="fc" id="L58">            double mean = statistics.getMean();</span>
+<span class="fc" id="L59">            double standardDeviation = statistics.getStandardDeviation();</span>
+
+<span class="fc" id="L61">            Map&lt;String, Double&gt; normalizedUser = new TreeMap&lt;&gt;();</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">            for (Map.Entry&lt;String, Double&gt; songEntry : ratings.entrySet()) {</span>
+<span class="fc" id="L63">                normalizedUser.put(songEntry.getKey(), zScore(songEntry.getValue(), mean, standardDeviation));</span>
+<span class="fc" id="L64">            }</span>
+<span class="fc" id="L65">            normalized.put(userEntry.getKey(), normalizedUser);</span>
+<span class="fc" id="L66">        }</span>
+<span class="fc" id="L67">        return normalized;</span>
+    }
+
+    public static Map&lt;String, Map&lt;String, Double&gt;&gt; normalizeBySong(Map&lt;String, Map&lt;String, Double&gt;&gt; usersToRatings) {
+<span class="fc" id="L71">        Map&lt;String, StatisticsCalculator&gt; statsBySong = new TreeMap&lt;&gt;();</span>
+
+<span class="fc bfc" id="L73" title="All 2 branches covered.">        for (Map&lt;String, Double&gt; ratings : usersToRatings.values()) {</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">            for (Map.Entry&lt;String, Double&gt; e : ratings.entrySet()) {</span>
+<span class="pc bpc" id="L75" title="1 of 2 branches missed.">                if (!Double.isNaN(e.getValue())) {</span>
+<span class="fc" id="L76">                    statsBySong.computeIfAbsent(e.getKey(), k -&gt; new StatisticsCalculator()).addVariable(e.getValue());</span>
+                }
+<span class="fc" id="L78">            }</span>
+<span class="fc" id="L79">        }</span>
+
+<span class="fc" id="L81">        Map&lt;String, Map&lt;String, Double&gt;&gt; normalized = new TreeMap&lt;&gt;();</span>
+
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        for (Map.Entry&lt;String, Map&lt;String, Double&gt;&gt; userEntry : usersToRatings.entrySet()) {</span>
+<span class="fc" id="L84">            Map&lt;String, Double&gt; row = new TreeMap&lt;&gt;();</span>
+            
+<span class="fc bfc" id="L86" title="All 2 branches covered.">            for (Map.Entry&lt;String, Double&gt; e : userEntry.getValue().entrySet()) {</span>
+<span class="fc" id="L87">                StatisticsCalculator stats = statsBySong.get(e.getKey());</span>
+<span class="fc" id="L88">                row.put(e.getKey(), zScore(e.getValue(), stats.getMean(), stats.getStandardDeviation()));</span>
+<span class="fc" id="L89">            }</span>
+<span class="fc" id="L90">            normalized.put(userEntry.getKey(), row);</span>
+<span class="fc" id="L91">        }</span>
+<span class="fc" id="L92">        return normalized;</span>
+    }
+    
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,162 @@
+@startuml
+
+skinparam classAttributeIconSize 0
+
+class Cs214Project {
++main(args : String[]) : void
+-run(args : String[]) : void
+-runSong(ratings : List<Rating>, output : String) : void
+-runUser(ratings : List<Rating>, output : String) : void
+-runSimilarity(ratings : List<Rating>, output : String) : void
+-groupByUser(ratings : List<Rating>) : Map
+}
+
+class CsvReader {
++readRatings(input : String) : List<Rating>
+}
+
+class CsvWriter {
++writeSongStatistics(output : String, summaries : Map<String,SongSummary>) : void
++writeUserRatings(output : String, ratingsByUser : Map, allSongs : Set<String>) : void
++writeSimilarityTable(output : String, table : SimilarityTable) : void
+}
+
+class Rating {
+-song : String
+-user : String
+-value : int
+
++getSong() : String
++getUser() : String
++getValue() : int
+}
+
+class SongSummary {
+-count : int
+-mean : double
+-standardDeviation : double
+
++getCount() : int
++getMean() : double
++getStandardDeviation() : double
+}
+
+class StatisticsCalculator {
+-mean : double
+-count : int
+-M2 : double
+
++addVariable(x : double) : void
++removeVariable(x : double) : void
++getMean() : double
++getVariance() : double
++getSampleVariance() : double
++getStandardDeviation() : double
+}
+
+class Normalizer {
++zScore(value : double, mean : double, sd : double) : double
++normalize(usersToRatings : Map) : Map
+}
+
+class UserFilter {
++removeUncooperativeUsers(ratingsByUser : Map) : void
+}
+
+interface SimilarityComparable{
++getId() : String
++getData() : List<Double>
+}
+
+class UserProfile {
+-id : String
+-data : List<Double>
+
++getId() : String
++getData() : List<Double>
+}
+
+class SongProfile {
+-id : String
+-data : List<Double>
+
++getId() : String
++getData() : List<Double>
+}
+
+class RatingMatrix {
+-users : List<String>
+-songs : List<String>
+-songIndex : Map<String,Integer>
+-userIndex : Map<String,Integer>
+-values : ArrayList<ArrayList<Double>>
+
++fromNormalized(normalized : Map) : RatingMatrix
++getUsers() : List<String>
++getSongs() : List<String>
++getUserCount() : int
++getSongIndex(song : String) : int
++getUserIndex(user : String) : int
++getSong(song : String) : SongProfile
++getUser(user : String) : UserProfile
++getValue(userIndex : int, songIndex : int) : double
+}
+
+class EuclideanSimilarity {
++distance(a : SimilarityComparable, b : SimilarityComparable) : double
++similarity(a : SimilarityComparable, b : SimilarityComparable) : double
+}
+
+class SimilarityTable<T extends SimilarityComparable> {
+-items : List<T>
+-similarity : EuclideanSimilarity
+-table : ArrayList<ArrayList<Double>>
+
++makeTable() : void
++getRow(index : int) : List<Double>
++getItems() : List<T>
+}
+
+class RatingPrediction {
+-matrix : RatingMatrix
+-userSimilarityTable : SimilarityTable<UserProfile>
+
++predictRating(user : String, song : String) : double
+}
+
+'Relationships'
+
+SimilarityComparable <|.. UserProfile
+SimilarityComparable <|.. SongProfile
+
+Cs214Project ..> CsvReader
+Cs214Project ..> CsvWriter
+Cs214Project ..> Rating
+Cs214Project ..> Normalizer
+Cs214Project ..> UserFilter
+Cs214Project ..> RatingMatrix
+Cs214Project ..> EuclideanSimilarity
+Cs214Project ..> SimilarityTable
+Cs214Project ..> RatingPrediction
+Cs214Project ..> StatisticsCalculator
+Cs214Project ..> SongSummary
+
+CsvReader ..> Rating
+
+CsvWriter ..> SongSummary
+CsvWriter ..> SimilarityTable
+CsvWriter ..> RatingPrediction
+
+Normalizer ..> StatisticsCalculator
+
+RatingMatrix ..> UserProfile
+RatingMatrix ..> SongProfile
+
+SimilarityTable *-- EuclideanSimilarity
+
+RatingPrediction *-- RatingMatrix
+RatingPrediction -> SimilarityTable
+RatingPrediction -> EuclideanSimilarity
+
+
+@enduml

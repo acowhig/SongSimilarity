@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>KMeansClustering.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SongSimilarity</a> &gt; <a href="index.source.html" class="el_package">default</a> &gt; <span class="el_source">KMeansClustering.java</span></div><h1>KMeansClustering.java</h1><pre class="source lang-java linenums">import java.util.ArrayList;
+import java.util.List;
+
+public class KMeansClustering {
+    private final List&lt;SongProfile&gt; songs;
+    private static final int ITERATIONS = 10;
+
+<span class="fc" id="L8">    public KMeansClustering(List&lt;SongProfile&gt; songs) {</span>
+<span class="fc" id="L9">        this.songs = songs;</span>
+<span class="fc" id="L10">    }</span>
+
+    public List&lt;Cluster&gt; cluster(List&lt;String&gt; initialCentroidSongs) {
+<span class="fc" id="L13">        List&lt;Cluster&gt; clusters = initializeClusters(initialCentroidSongs);</span>
+
+<span class="fc bfc" id="L15" title="All 2 branches covered.">        for (int i = 0; i &lt; ITERATIONS; i++) {</span>
+<span class="fc" id="L16">            clearClusters(clusters);</span>
+<span class="fc" id="L17">            assignSongsToClusters(clusters);</span>
+<span class="fc" id="L18">            recalculateCentroids(clusters);</span>
+        }
+<span class="fc" id="L20">        return clusters;</span>
+    }
+
+    private List&lt;Cluster&gt; initializeClusters(List&lt;String&gt; centroidSongs) {
+<span class="fc" id="L24">        List&lt;Cluster&gt; clusters = new ArrayList&lt;&gt;();</span>
+        
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        for (String songName : centroidSongs) {</span>
+<span class="fc" id="L27">            SongProfile song = findSong(songName);</span>
+<span class="fc" id="L28">            List&lt;Double&gt; centroid = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">            for (int i = 0; i &lt; song.size(); i++) {</span>
+<span class="fc" id="L30">                centroid.add(song.getValue(i));</span>
+            }
+<span class="fc" id="L32">            clusters.add(new Cluster(centroid));</span>
+<span class="fc" id="L33">        }</span>
+<span class="fc" id="L34">        return clusters;</span>
+    }
+
+    private SongProfile findSong (String songName) {
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        for (SongProfile song : songs) {</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">            if (song.getId().equals(songName)) {</span>
+<span class="fc" id="L40">                return song;</span>
+            }
+<span class="fc" id="L42">        }</span>
+<span class="fc" id="L43">        throw new IllegalArgumentException(&quot;Error: Song &quot; + songName + &quot; is unknown&quot;);</span>
+    }
+
+    private void clearClusters(List&lt;Cluster&gt; clusters) {
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        for (Cluster cluster : clusters) {</span>
+<span class="fc" id="L48">            cluster.clearSongs();</span>
+<span class="fc" id="L49">        }</span>
+<span class="fc" id="L50">    }</span>
+
+    private void assignSongsToClusters(List&lt;Cluster&gt; clusters) {
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        for (SongProfile song : songs) {</span>
+<span class="fc" id="L54">            int idealCluster = -1;</span>
+<span class="fc" id="L55">            double optimalDistance = Double.MAX_VALUE;</span>
+
+<span class="fc bfc" id="L57" title="All 2 branches covered.">            for (int i = 0; i &lt; clusters.size(); i++) {</span>
+<span class="fc" id="L58">                double distance = distanceToCentroid(song, clusters.get(i).getCentroid());</span>
+                
+<span class="fc bfc" id="L60" title="All 2 branches covered.">                if (distance &lt; optimalDistance) {</span>
+<span class="fc" id="L61">                    optimalDistance = distance;</span>
+<span class="fc" id="L62">                    idealCluster = i;</span>
+                }
+            }
+<span class="fc" id="L65">            clusters.get(idealCluster).addSong(song);</span>
+<span class="fc" id="L66">        }</span>
+<span class="fc" id="L67">    }</span>
+
+    private double distanceToCentroid(SongProfile song, List&lt;Double&gt; centroid) {
+<span class="fc" id="L70">        double total = 0;</span>
+
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        for (int i = 0; i &lt; song.size(); i++) {</span>
+<span class="fc" id="L73">            double rating = song.getValue(i);</span>
+<span class="fc" id="L74">            double center = centroid.get(i);</span>
+
+<span class="pc bpc" id="L76" title="1 of 4 branches missed.">            if (!Double.isNaN(rating) &amp;&amp; !Double.isNaN(center)) {</span>
+<span class="fc" id="L77">                double difference = rating - center;</span>
+<span class="fc" id="L78">                total += difference * difference;</span>
+            }
+        }
+<span class="fc" id="L81">        return Math.sqrt(total);</span>
+    }
+
+    private void recalculateCentroids(List&lt;Cluster&gt; clusters) {
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        for (Cluster cluster : clusters) {</span>
+<span class="pc bpc" id="L86" title="1 of 2 branches missed.">            if (cluster.getSongs().isEmpty()) {</span>
+<span class="nc" id="L87">                continue;</span>
+            }
+
+<span class="fc" id="L90">            int songListLength = cluster.getSongs().get(0).size();</span>
+<span class="fc" id="L91">            List&lt;Double&gt; centroid = new ArrayList&lt;&gt;();</span>
+
+<span class="fc" id="L93">            resetCentroid(cluster, songListLength, centroid);</span>
+<span class="fc" id="L94">        }</span>
+<span class="fc" id="L95">    }</span>
+
+    private void resetCentroid(Cluster cluster, int songListLength, List&lt;Double&gt; centroid) {
+<span class="fc bfc" id="L98" title="All 2 branches covered.">        for (int i = 0; i &lt; songListLength; i++) {</span>
+<span class="fc" id="L99">            double total = 0;</span>
+<span class="fc" id="L100">            int count = 0;</span>
+
+<span class="fc bfc" id="L102" title="All 2 branches covered.">            for (SongProfile song : cluster.getSongs()) {</span>
+<span class="fc" id="L103">                double rating = song.getValue(i);</span>
+
+<span class="fc bfc" id="L105" title="All 2 branches covered.">                if (!Double.isNaN(rating)) {</span>
+<span class="fc" id="L106">                    total += rating;</span>
+<span class="fc" id="L107">                    count++;</span>
+                }
+<span class="fc" id="L109">            }</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">            centroid.add(count == 0 ? Double.NaN : total / count);</span>
+        }
+<span class="fc" id="L112">        cluster.setCentroid(centroid);</span>
+<span class="fc" id="L113">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
