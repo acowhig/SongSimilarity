@@ -1,0 +1,416 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Main.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SongSimilarity</a> &gt; <a href="index.source.html" class="el_package">default</a> &gt; <span class="el_source">Main.java</span></div><h1>Main.java</h1><pre class="source lang-java linenums">import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+
+<span class="nc" id="L9">public class Main {</span>
+    public static void main(String[] args) throws IOException{
+
+        try {
+<span class="fc" id="L13">            run(args);</span>
+<span class="fc" id="L14">        } catch (IOException e) {</span>
+<span class="fc" id="L15">            System.err.println(&quot;Error: &quot; + e.getMessage());</span>
+<span class="fc" id="L16">            return;</span>
+<span class="fc" id="L17">        }</span>
+<span class="fc" id="L18">    }</span>
+
+    private static void run(String[] args) throws IOException {
+<span class="fc" id="L21">        argsLength(args);</span>
+
+<span class="fc" id="L23">        String flag = getFlag(args);</span>
+
+<span class="fc" id="L25">        List&lt;Rating&gt; ratings = CsvReader.readRatings(args[0]);</span>
+
+<span class="fc bfc" id="L27" title="All 2 branches covered.">        if (flag == null) {</span>
+<span class="fc" id="L28">            runSong(ratings, args[1]);</span>
+<span class="fc" id="L29">            return;</span>
+        } 
+        
+<span class="fc" id="L32">        runCheck(args, flag, ratings);</span>
+<span class="fc" id="L33">    }</span>
+
+    private static void runCheck(String[] args, String flag, List&lt;Rating&gt; ratings) throws IOException {
+<span class="pc bpc" id="L36" title="1 of 6 branches missed.">        switch(flag) {</span>
+<span class="fc" id="L37">            case &quot;-a&quot; : runUser(ratings, args[1]);</span>
+<span class="fc" id="L38">            break;</span>
+<span class="fc" id="L39">            case &quot;-u&quot; : runSimilarity(ratings, args[1]);</span>
+<span class="fc" id="L40">            break;</span>
+<span class="fc" id="L41">            case &quot;-p&quot; : runPrediction(ratings, args[1]);</span>
+<span class="fc" id="L42">            break;</span>
+<span class="fc" id="L43">            case &quot;-r&quot; : runKMeansClustering(ratings, args[1], args);</span>
+<span class="fc" id="L44">            break;</span>
+<span class="fc" id="L45">            case &quot;-s&quot; : runMakePlaylist(ratings, args[1], args);</span>
+<span class="fc" id="L46">            break;</span>
+<span class="nc" id="L47">            default : throw new IOException(&quot;Unsupported argument&quot;);</span>
+        }
+<span class="fc" id="L49">    }</span>
+
+    private static String getFlag(String[] args) throws IOException {
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        String flag = args.length &gt;= 3 ? args[2] : null;</span>
+<span class="fc" id="L53">        flagCheck(flag);</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (!args[0].toLowerCase().endsWith(&quot;.csv&quot;)) {</span>
+<span class="fc" id="L55">            throw new IOException(&quot;invalid input file type&quot;);</span>
+        }
+<span class="pc bpc" id="L57" title="1 of 2 branches missed.">        if (!args[1].toLowerCase().endsWith(&quot;.csv&quot;)) {</span>
+<span class="nc" id="L58">            throw new IOException(&quot;invalid output file type&quot;);</span>
+        }
+<span class="fc" id="L60">        return flag;</span>
+    }
+
+<span class="fc" id="L63">    private static final Set&lt;String&gt; VALID_FLAGS = Set.of(&quot;-a&quot;, &quot;-u&quot;, &quot;-p&quot;, &quot;-r&quot;, &quot;-s&quot;);</span>
+
+    private static void flagCheck(String flag) throws IOException {
+<span class="fc bfc" id="L66" title="All 4 branches covered.">        if (flag != null &amp;&amp; !VALID_FLAGS.contains(flag)) {</span>
+<span class="fc" id="L67">            throw new IOException(&quot;unsupported argument&quot;);</span>
+        }
+<span class="fc" id="L69">    }</span>
+
+    private static void argsLength(String[] args) throws IOException {
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        if (args.length &lt; 2) {</span>
+<span class="fc" id="L73">            throw new IOException(&quot;too few arguments&quot;);</span>
+        }
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        if (args.length &gt; 3) {</span>
+<span class="fc" id="L76">            String flag = args[2];</span>
+<span class="pc bpc" id="L77" title="1 of 4 branches missed.">            if (!&quot;-r&quot;.equals(flag) &amp;&amp; !&quot;-s&quot;.equals(flag)) {</span>
+<span class="nc" id="L78">                throw new IOException(&quot;too many arguments&quot;);</span>
+            }
+        }
+<span class="fc" id="L81">    }</span>
+
+    private static void runSong(List&lt;Rating&gt; ratings, String output) throws IOException {
+<span class="fc" id="L84">        Map&lt;String, List&lt;Integer&gt;&gt; ratingsBySong = new TreeMap&lt;&gt;();</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        for (Rating r : ratings) {</span>
+<span class="fc" id="L86">            ratingsBySong.computeIfAbsent(r.getSong(), k -&gt; new ArrayList&lt;&gt;()).add(r.getValue());</span>
+<span class="fc" id="L87">        }</span>
+
+<span class="fc" id="L89">        Map&lt;String,SongSummary&gt; summaries = new TreeMap&lt;&gt;();</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        for (Map.Entry&lt;String, List&lt;Integer&gt;&gt; entry :ratingsBySong.entrySet()) {</span>
+<span class="fc" id="L91">            StatisticsCalculator calculator = new StatisticsCalculator();</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">            for (int rating : entry.getValue()) {</span>
+<span class="fc" id="L93">                calculator.addVariable(rating);</span>
+<span class="fc" id="L94">            }</span>
+<span class="fc" id="L95">            summaries.put(entry.getKey(), new SongSummary(</span>
+<span class="fc" id="L96">                entry.getValue().size(),</span>
+<span class="fc" id="L97">                calculator.getMean(),</span>
+<span class="fc" id="L98">                calculator.getStandardDeviation()));</span>
+<span class="fc" id="L99">        }</span>
+
+<span class="fc" id="L101">        CsvWriter.writeSongStatistics(output, summaries);</span>
+<span class="fc" id="L102">    }</span>
+
+    private static void runUser(List&lt;Rating&gt; ratings, String output) throws IOException {
+<span class="fc" id="L105">        Map&lt;String, Map&lt;String, Integer&gt;&gt; ratingsByUser = new TreeMap&lt;&gt;();</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">        for (Rating r : ratings) {</span>
+<span class="fc" id="L107">            ratingsByUser.computeIfAbsent(r.getUser(), k -&gt; new TreeMap&lt;&gt;()).put(r.getSong(), r.getValue());</span>
+<span class="fc" id="L108">        }</span>
+
+<span class="fc" id="L110">        UserFilter.removeUncooperativeUsers(ratingsByUser);</span>
+
+<span class="fc" id="L112">        Set&lt;String&gt; allSongs = new TreeSet&lt;&gt;();</span>
+
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        for (Map&lt;String, Integer&gt; songRatings : ratingsByUser.values()) {</span>
+<span class="fc" id="L115">            allSongs.addAll(songRatings.keySet());</span>
+<span class="fc" id="L116">        }</span>
+
+<span class="fc" id="L118">        CsvWriter.writeUserRatings(output, ratingsByUser, allSongs);</span>
+<span class="fc" id="L119">    }</span>
+
+    private static void runSimilarity(List&lt;Rating&gt; ratings, String output) throws IOException{
+<span class="fc" id="L122">        Map&lt;String, Map&lt;String, Integer&gt;&gt; usersToRatings = loadCooperativeUsers(ratings);</span>
+        
+<span class="fc" id="L124">        Map&lt;String, Map&lt;String, Double&gt;&gt; normalized = Normalizer.normalize(usersToRatings);</span>
+<span class="fc" id="L125">        RatingMatrix matrix = RatingMatrix.fromNormalized(normalized);</span>
+
+<span class="fc" id="L127">        List&lt;SongProfile&gt; songs = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">        for (String song : matrix.getSongs()) {</span>
+<span class="fc" id="L129">            songs.add(matrix.getSongProfile(song));</span>
+<span class="fc" id="L130">        }</span>
+
+<span class="fc" id="L132">        EuclideanSimilarity similarity = new EuclideanSimilarity();</span>
+<span class="fc" id="L133">        SimilarityTable&lt;SongProfile&gt; table = new SimilarityTable&lt;&gt;(songs, similarity);</span>
+<span class="fc" id="L134">        table.makeSimilarityTable();</span>
+
+<span class="fc" id="L136">        CsvWriter.writeSimilarityTable(output, table);</span>
+<span class="fc" id="L137">    }</span>
+
+    private static void runPrediction(List&lt;Rating&gt; ratings, String output) throws IOException {
+<span class="fc" id="L140">        Map&lt;String, Map&lt;String, Integer&gt;&gt; usersToRatings = loadCooperativeUsers(ratings);</span>
+
+<span class="fc" id="L142">        Map&lt;String, Map&lt;String, Double&gt;&gt; normalized = Normalizer.normalize(usersToRatings);</span>
+
+<span class="fc" id="L144">        RatingMatrix matrix = RatingMatrix.fromNormalized(normalized);</span>
+
+<span class="pc bpc" id="L146" title="1 of 2 branches missed.">        if (!matrix.hasMissingRatings()) {</span>
+<span class="nc" id="L147">            throw new IOException(&quot;no missing ratings&quot;);</span>
+        }
+
+<span class="fc" id="L150">        List&lt;UserProfile&gt; users = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L152" title="All 2 branches covered.">        for(String user : matrix.getUsers()) {</span>
+<span class="fc" id="L153">            users.add(matrix.getUserProfile(user));</span>
+<span class="fc" id="L154">        }</span>
+
+<span class="fc" id="L156">        EuclideanSimilarity similarity = new EuclideanSimilarity();</span>
+
+<span class="fc" id="L158">        SimilarityTable&lt;UserProfile&gt; table = new SimilarityTable&lt;&gt;(users, similarity);</span>
+
+<span class="fc" id="L160">        table.makeSimilarityTable();</span>
+
+<span class="fc" id="L162">        RatingPrediction predictor = new RatingPrediction(matrix, table, usersToRatings);</span>
+
+<span class="fc" id="L164">        CsvWriter.writePredictions(output, predictor, matrix);</span>
+<span class="fc" id="L165">    }</span>
+
+    private static void runKMeansClustering(List&lt;Rating&gt; ratings, String output, String[] args) throws IOException {
+<span class="fc" id="L168">        Map&lt;String, Map&lt;String, Integer&gt;&gt; usersToRatings = loadCooperativeUsers(ratings);</span>
+<span class="fc" id="L169">        List&lt;String&gt; selectedSongs = searchSelectedSongs(args);</span>
+
+<span class="fc" id="L171">        checkSelectedSongsExist(usersToRatings, selectedSongs);</span>
+<span class="fc" id="L172">        checkSongCount(usersToRatings, args);</span>
+
+<span class="fc" id="L174">        FillMissingRatings filler = new FillMissingRatings();</span>
+<span class="fc" id="L175">        Map&lt;String, Map&lt;String, Double&gt;&gt; completedMatrix = completeMatrix(usersToRatings, filler);</span>
+
+<span class="fc" id="L177">        checkSelectedSongRatings(completedMatrix, selectedSongs);</span>
+
+<span class="fc" id="L179">        Map&lt;String, Map&lt;String, Double&gt;&gt; normalized = Normalizer.normalizeBySong(completedMatrix);</span>
+<span class="fc" id="L180">        RatingMatrix matrix = RatingMatrix.fromNormalized(normalized);</span>
+
+<span class="fc" id="L182">        List&lt;SongProfile&gt; songs = buildSongProfiles(matrix);</span>
+
+<span class="fc" id="L184">        KMeansClustering clustering = new KMeansClustering(songs);</span>
+<span class="fc" id="L185">        boolean recommendationExists = false;</span>
+<span class="fc" id="L186">        List&lt;Cluster&gt; clusters = clustering.cluster(selectedSongs);</span>
+
+<span class="fc" id="L188">        checkRecommendationsExist(selectedSongs, recommendationExists, clusters);</span>
+
+<span class="fc" id="L190">        CsvWriter.writeRecommendations(output, clusters, selectedSongs);</span>
+<span class="fc" id="L191">    }</span>
+
+    private static void runMakePlaylist(List&lt;Rating&gt; ratings, String output, String[] args) throws IOException {
+<span class="fc" id="L194">        Map&lt;String, Map&lt;String, Integer&gt;&gt; usersToRatings = loadCooperativeUsers(ratings);</span>
+
+<span class="pc bpc" id="L196" title="1 of 2 branches missed.">        if (args.length &lt; 5) {</span>
+<span class="nc" id="L197">            throw new IOException(&quot;Not enough arguments to make a playlist&quot;);</span>
+        }
+
+        int k;
+
+<span class="fc" id="L202">        k = parseK(args);</span>
+
+<span class="fc" id="L204">        List&lt;String&gt; likedSongs = buildLikedSongs(args);</span>
+
+<span class="pc bpc" id="L206" title="1 of 2 branches missed.">        if (likedSongs.size() &lt; k) {</span>
+<span class="nc" id="L207">            throw new IOException(&quot;Number of songs not equal to k argument&quot;);</span>
+        }
+
+<span class="fc" id="L210">        checkSelectedSongsExist(usersToRatings, likedSongs);</span>
+<span class="fc" id="L211">        FillMissingRatings filler = new FillMissingRatings();</span>
+<span class="fc" id="L212">        Map&lt;String, Map&lt;String, Double&gt;&gt; completedMatrix = completeMatrix(usersToRatings, filler);</span>
+<span class="fc" id="L213">        Map&lt;String, Map&lt;String, Double&gt;&gt; normalized = Normalizer.normalizeBySong(completedMatrix);</span>
+<span class="fc" id="L214">        RatingMatrix matrix = RatingMatrix.fromNormalized(normalized);</span>
+<span class="fc" id="L215">        List&lt;SongProfile&gt; songs = buildSongProfiles(matrix);</span>
+<span class="fc" id="L216">        List&lt;String&gt; centroidSongs = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L218" title="All 2 branches covered.">        for (int i = 0; i &lt; k; i++) {</span>
+<span class="fc" id="L219">            centroidSongs.add(likedSongs.get(i));</span>
+        }
+
+<span class="fc" id="L222">        KMeansClustering clustering = new KMeansClustering(songs);</span>
+<span class="fc" id="L223">        List&lt;Cluster&gt; clusters = clustering.cluster(centroidSongs);</span>
+<span class="fc" id="L224">        BuildPlaylist playlistBuilder = new BuildPlaylist();</span>
+<span class="fc" id="L225">        List&lt;String&gt; playlist = playlistBuilder.makePlaylist(clusters, likedSongs);</span>
+        
+<span class="fc" id="L227">        CsvWriter.writePlaylist(output, playlist);</span>
+<span class="fc" id="L228">    }</span>
+
+    private static int parseK(String[] args) throws IOException {
+        try {
+<span class="fc" id="L232">            int k = Integer.parseInt(args[3]);</span>
+<span class="pc bpc" id="L233" title="1 of 2 branches missed.">            if (k &lt; 1) {</span>
+<span class="nc" id="L234">                throw new IOException(&quot;Must be a positive k value&quot;);</span>
+            }
+<span class="fc" id="L236">            return k;</span>
+<span class="nc" id="L237">        } catch (NumberFormatException e) {</span>
+<span class="nc" id="L238">            throw new IOException(&quot;Invalid k value&quot;);</span>
+        }
+    }
+
+    private static List&lt;String&gt; buildLikedSongs(String[] args) throws IOException {
+<span class="fc" id="L243">        List&lt;String&gt; likedSongs = new ArrayList&lt;&gt;();</span>
+        
+<span class="fc bfc" id="L245" title="All 2 branches covered.">        for (int i = 4; i &lt; args.length; i++) {</span>
+<span class="fc" id="L246">            likedSongs.add(args[i]);</span>
+        }
+
+<span class="pc bpc" id="L249" title="1 of 2 branches missed.">        if (likedSongs.isEmpty()) {</span>
+<span class="nc" id="L250">            throw new IOException(&quot;Command line must contain liked songs&quot;);</span>
+        }
+
+<span class="fc" id="L253">        Set&lt;String&gt; uniqueSongs = new TreeSet&lt;&gt;(likedSongs);</span>
+
+<span class="pc bpc" id="L255" title="1 of 2 branches missed.">        if(uniqueSongs.size() != likedSongs.size()) {</span>
+<span class="nc" id="L256">            throw new IOException(&quot;duplicate song selections&quot;);</span>
+        }
+
+<span class="fc" id="L259">        return likedSongs;</span>
+    }
+
+    private static Map&lt;String, Map&lt;String, Double&gt;&gt; convertToDoubleMap(Map&lt;String, Map&lt;String, Integer&gt;&gt; usersToRatings) {
+<span class="fc" id="L263">        Map&lt;String, Map&lt;String, Double&gt;&gt; result = new TreeMap&lt;&gt;();</span>
+
+<span class="fc bfc" id="L265" title="All 2 branches covered.">        for (String user : usersToRatings.keySet()) {</span>
+<span class="fc" id="L266">            Map&lt;String, Double&gt; row = new TreeMap&lt;&gt;();</span>
+
+<span class="fc bfc" id="L268" title="All 2 branches covered.">            for (String song : usersToRatings.get(user).keySet()) {</span>
+<span class="fc" id="L269">                row.put(song, usersToRatings.get(user).get(song).doubleValue());</span>
+<span class="fc" id="L270">            }</span>
+<span class="fc" id="L271">            result.put(user, row);</span>
+<span class="fc" id="L272">        }</span>
+<span class="fc" id="L273">        return result;</span>
+    }
+
+    private static void checkSelectedSongRatings(Map&lt;String, Map&lt;String, Double&gt;&gt; completedMatrix, List&lt;String&gt; selectedSongs) throws IOException {
+<span class="fc bfc" id="L277" title="All 2 branches covered.">        for (String song : selectedSongs) {</span>
+<span class="fc" id="L278">            Set&lt;Double&gt; distinctRatings = new TreeSet&lt;&gt;();</span>
+
+<span class="fc bfc" id="L280" title="All 2 branches covered.">            for (Map&lt;String, Double&gt; row : completedMatrix.values()) {</span>
+<span class="fc" id="L281">                Double rating = row.get(song);</span>
+
+<span class="pc bpc" id="L283" title="2 of 4 branches missed.">                if (rating != null &amp;&amp; !Double.isNaN(rating)) {</span>
+<span class="fc" id="L284">                    distinctRatings.add(rating);</span>
+                }
+<span class="fc" id="L286">            }</span>
+
+<span class="pc bpc" id="L288" title="1 of 2 branches missed.">            if (distinctRatings.size() &lt; 2) {</span>
+<span class="nc" id="L289">                throw new IOException(&quot;selected songs must have more than one distinct rating&quot;);</span>
+            }
+<span class="fc" id="L291">        }</span>
+<span class="fc" id="L292">    }</span>
+
+    private static void checkSelectedSongsExist(Map&lt;String, Map&lt;String, Integer&gt;&gt; usersToRatings, List&lt;String&gt; selectedSongs) throws IOException {
+<span class="fc" id="L295">        Set&lt;String&gt; knownSongs = new TreeSet&lt;&gt;();</span>
+
+<span class="fc bfc" id="L297" title="All 2 branches covered.">        for (Map&lt;String, Integer&gt; songRatings : usersToRatings.values()) {</span>
+<span class="fc" id="L298">            knownSongs.addAll(songRatings.keySet());</span>
+<span class="fc" id="L299">        }</span>
+<span class="fc bfc" id="L300" title="All 2 branches covered.">        for (String song : selectedSongs) {</span>
+<span class="pc bpc" id="L301" title="1 of 2 branches missed.">            if (!knownSongs.contains(song)) {</span>
+<span class="nc" id="L302">                throw new IOException(&quot;song input is unknown&quot;);</span>
+            }
+<span class="fc" id="L304">        }</span>
+<span class="fc" id="L305">    }</span>
+
+    private static void checkSongCount(Map&lt;String,Map&lt;String,Integer&gt;&gt; usersToRatings, String[] args) throws IOException {
+<span class="fc" id="L308">        Set&lt;String&gt; songs = new TreeSet&lt;&gt;();</span>
+
+<span class="fc bfc" id="L310" title="All 2 branches covered.">        for (Map&lt;String, Integer&gt; songRatings : usersToRatings.values()) {</span>
+<span class="fc" id="L311">            songs.addAll(songRatings.keySet());</span>
+<span class="fc" id="L312">        }</span>
+<span class="pc bpc" id="L313" title="1 of 2 branches missed.">        if (songs.size() &lt;= args.length - 2) {</span>
+<span class="nc" id="L314">            throw new IOException(&quot;no songs to recommend. Songs may have been removed. Try with a larger file or fewer selections.&quot;);</span>
+        }
+<span class="fc" id="L316">    }</span>
+
+    private static Map&lt;String, Map&lt;String, Double&gt;&gt; buildPredictedMatrix(Map&lt;String, Map&lt;String, Integer&gt;&gt; usersToRatings) {
+<span class="fc" id="L319">        Map&lt;String, Map&lt;String, Double&gt;&gt; normalized = Normalizer.normalize(usersToRatings);</span>
+<span class="fc" id="L320">        RatingMatrix matrix = RatingMatrix.fromNormalized(normalized);</span>
+<span class="fc" id="L321">        List&lt;UserProfile&gt; users = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L323" title="All 2 branches covered.">        for (String user : matrix.getUsers()) {</span>
+<span class="fc" id="L324">            users.add(matrix.getUserProfile(user));</span>
+<span class="fc" id="L325">        }</span>
+
+<span class="fc" id="L327">        SimilarityTable&lt;UserProfile&gt; table = new SimilarityTable&lt;&gt;(users, new EuclideanSimilarity());</span>
+<span class="fc" id="L328">        table.makeSimilarityTable();</span>
+<span class="fc" id="L329">        RatingPrediction predictor = new RatingPrediction(matrix, table, usersToRatings);</span>
+<span class="fc" id="L330">        Map&lt;String, Map&lt;String, Double&gt;&gt; predicted = new TreeMap&lt;&gt;();</span>
+
+<span class="fc bfc" id="L332" title="All 2 branches covered.">        for(String user : matrix.getUsers()) {</span>
+<span class="fc" id="L333">            Map&lt;String, Double&gt; row = new TreeMap&lt;&gt;();</span>
+<span class="fc" id="L334">            int userIndex = matrix.getUserIndex(user);</span>
+
+<span class="fc bfc" id="L336" title="All 2 branches covered.">            for (String song : matrix.getSongs()) {</span>
+<span class="fc" id="L337">                int songIndex = matrix.getSongIndex(song);</span>
+
+<span class="fc bfc" id="L339" title="All 2 branches covered.">                if(Double.isNaN(matrix.getRating(userIndex, songIndex))) {</span>
+<span class="fc" id="L340">                    row.put(song, predictor.predictRating(user, song));</span>
+                }
+<span class="fc" id="L342">            }</span>
+<span class="fc" id="L343">            predicted.put(user, row);</span>
+<span class="fc" id="L344">        }</span>
+<span class="fc" id="L345">        return predicted;</span>
+    }
+
+    private static List&lt;SongProfile&gt; buildSongProfiles(RatingMatrix matrix) {
+<span class="fc" id="L349">        List&lt;SongProfile&gt; songs = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L351" title="All 2 branches covered.">        for (String song : matrix.getSongs()) {</span>
+<span class="fc" id="L352">            songs.add(matrix.getSongProfile(song));</span>
+<span class="fc" id="L353">        }</span>
+<span class="fc" id="L354">        return songs;</span>
+    }
+
+    private static void checkRecommendationsExist(List&lt;String&gt; selectedSongs, boolean recommendationExists, List&lt;Cluster&gt; clusters)
+            throws IOException {
+<span class="fc bfc" id="L359" title="All 2 branches covered.">        for (Cluster cluster : clusters) {</span>
+<span class="fc bfc" id="L360" title="All 2 branches covered.">            for (SongProfile song : cluster.getSongs()) {</span>
+<span class="fc bfc" id="L361" title="All 2 branches covered.">                if (!selectedSongs.contains(song.getId())) {</span>
+<span class="fc" id="L362">                    recommendationExists = true;</span>
+                }
+<span class="fc" id="L364">            }</span>
+<span class="fc" id="L365">        }</span>
+<span class="pc bpc" id="L366" title="1 of 2 branches missed.">        if (!recommendationExists) {</span>
+<span class="nc" id="L367">            throw new IOException(&quot;no recommendations&quot;);</span>
+        }
+<span class="fc" id="L369">    }</span>
+
+    private static Map&lt;String, Map&lt;String, Double&gt;&gt; completeMatrix(Map&lt;String, Map&lt;String, Integer&gt;&gt; usersToRatings,
+            FillMissingRatings filler) {
+<span class="fc" id="L373">        Map&lt;String, Map&lt;String, Double&gt;&gt; originalMatrix = convertToDoubleMap(usersToRatings);</span>
+<span class="fc" id="L374">        Map&lt;String, Map&lt;String, Double&gt;&gt; predictedMatrix = buildPredictedMatrix(usersToRatings);</span>
+<span class="fc" id="L375">        Map&lt;String, Map&lt;String, Double&gt;&gt; completedMatrix = filler.fillMissingRatings(originalMatrix, predictedMatrix);</span>
+<span class="fc" id="L376">        return completedMatrix;</span>
+    }
+
+    private static List&lt;String&gt; searchSelectedSongs(String[] args) throws IOException {
+<span class="fc" id="L380">        List&lt;String&gt; selectedSongs = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L382" title="All 2 branches covered.">        for (int i = 3; i &lt; args.length; i++) {</span>
+<span class="fc" id="L383">            selectedSongs.add(args[i]);</span>
+        }
+
+<span class="pc bpc" id="L386" title="1 of 2 branches missed.">        if (selectedSongs.isEmpty()) {</span>
+<span class="nc" id="L387">            throw new IOException(&quot;must select at lease one song for recommendations&quot;);</span>
+        }
+
+<span class="fc" id="L390">        Set&lt;String&gt; uniqueSongs = new TreeSet&lt;&gt;(selectedSongs);</span>
+
+<span class="pc bpc" id="L392" title="1 of 2 branches missed.">        if (uniqueSongs.size() != selectedSongs.size()) {</span>
+<span class="nc" id="L393">            throw new IOException(&quot;duplicate song selections&quot;);</span>
+        }
+<span class="fc" id="L395">        return selectedSongs;</span>
+    }
+
+    private static Map&lt;String, Map&lt;String, Integer&gt;&gt; loadCooperativeUsers(List&lt;Rating&gt; ratings) throws IOException {
+<span class="fc" id="L399">        Map&lt;String, Map&lt;String, Integer&gt;&gt; usersToRatings = groupByUser(ratings);</span>
+<span class="fc" id="L400">        UserFilter.removeUncooperativeUsers(usersToRatings);</span>
+
+<span class="pc bpc" id="L402" title="1 of 2 branches missed.">        if (usersToRatings.size() &lt; 2) {</span>
+<span class="nc" id="L403">            throw new IOException(&quot;too few cooperative users&quot;);</span>
+        }
+<span class="fc" id="L405">        return usersToRatings;</span>
+    }
+
+    private static Map&lt;String, Map&lt;String, Integer&gt;&gt; groupByUser(List&lt;Rating&gt; ratings) {
+<span class="fc" id="L409">        Map&lt;String, Map&lt;String,Integer&gt;&gt; usersToRatings = new TreeMap&lt;&gt;();</span>
+<span class="fc bfc" id="L410" title="All 2 branches covered.">        for (Rating r : ratings) {</span>
+<span class="fc" id="L411">            usersToRatings.computeIfAbsent(r.getUser(), k -&gt; new TreeMap&lt;&gt;()).put(r.getSong(), r.getValue());</span>
+<span class="fc" id="L412">        }</span>
+<span class="fc" id="L413">        return usersToRatings;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

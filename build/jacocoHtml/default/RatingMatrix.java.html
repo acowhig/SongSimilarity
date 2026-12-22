@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RatingMatrix.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SongSimilarity</a> &gt; <a href="index.source.html" class="el_package">default</a> &gt; <span class="el_source">RatingMatrix.java</span></div><h1>RatingMatrix.java</h1><pre class="source lang-java linenums">import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeSet;
+
+public final class RatingMatrix {
+    private final List&lt;String&gt; users;
+    private final List&lt;String&gt; songs;
+
+<span class="fc" id="L11">    private final Map&lt;String, Integer&gt; songIndex = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L12">    private final Map&lt;String, Integer&gt; userIndex = new HashMap&lt;&gt;();</span>
+    private final ArrayList&lt;ArrayList&lt;Double&gt;&gt; normalizedRatings;
+
+    /**
+     * Matrix constructor
+     * 
+     * @param users  Users
+     * @param songs  Songs
+     * @param normalizedRatings Normalized ratings matrix
+     */
+<span class="fc" id="L22">    private RatingMatrix(List&lt;String&gt; users, List&lt;String&gt; songs, ArrayList&lt;ArrayList&lt;Double&gt;&gt; normalizedRatings) {</span>
+<span class="fc" id="L23">        this.users = users;</span>
+<span class="fc" id="L24">        this.songs = songs;</span>
+<span class="fc" id="L25">        this.normalizedRatings = normalizedRatings;</span>
+
+<span class="fc bfc" id="L27" title="All 2 branches covered.">        for (int i = 0; i &lt; songs.size(); i++) {</span>
+<span class="fc" id="L28">            songIndex.put(songs.get(i), i);</span>
+        }
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        for (int i = 0; i &lt; users.size(); i++) {</span>
+<span class="fc" id="L31">            userIndex.put(users.get(i), i);</span>
+        }
+<span class="fc" id="L33">    }</span>
+
+    /**
+     * Builds a matrix from normalized ratings
+     * 
+     * @param normalized Normalized ratings
+     * @return RatingMatrix
+     */
+    public static RatingMatrix fromNormalized(Map&lt;String, Map&lt;String, Double&gt;&gt; normalized) {
+<span class="fc" id="L42">        List&lt;String&gt; users = new ArrayList&lt;&gt;(new TreeSet&lt;&gt;(normalized.keySet()));</span>
+<span class="fc" id="L43">        TreeSet&lt;String&gt; allSongs = new TreeSet&lt;&gt;();</span>
+
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        for (Map&lt;String, Double&gt; userRatings : normalized.values()) {</span>
+<span class="fc" id="L46">            allSongs.addAll(userRatings.keySet());</span>
+<span class="fc" id="L47">        }</span>
+
+<span class="fc" id="L49">        List&lt;String&gt; songs = new ArrayList&lt;&gt;(allSongs);</span>
+<span class="fc" id="L50">        ArrayList&lt;ArrayList&lt;Double&gt;&gt; normalizedRatings = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        for (String user : users) {</span>
+<span class="fc" id="L53">            Map&lt;String, Double&gt; userRatings = normalized.get(user);</span>
+<span class="fc" id="L54">            ArrayList&lt;Double&gt; row = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L56" title="All 2 branches covered.">            for (String song : songs) {</span>
+<span class="fc" id="L57">                Double rating = userRatings.get(song);</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">                row.add(rating != null ? rating : Double.NaN);</span>
+<span class="fc" id="L59">            }</span>
+<span class="fc" id="L60">            normalizedRatings.add(row);</span>
+<span class="fc" id="L61">        }</span>
+<span class="fc" id="L62">        return new RatingMatrix(users, songs, normalizedRatings);</span>
+    }
+
+    /**
+     * Gets all users
+     * 
+     * @return users
+     */
+    public List&lt;String&gt; getUsers() {
+<span class="fc" id="L71">        return users;</span>
+    }
+
+    /**
+     * Gets all songs
+     * 
+     * @return songs
+     */
+    public List&lt;String&gt; getSongs() {
+<span class="fc" id="L80">        return songs;</span>
+    }
+
+    /**
+     * Number of users
+     * 
+     * @return user count
+     */
+    public int getUserCount() {
+<span class="fc" id="L89">        return users.size();</span>
+    }
+
+    /**
+     * Number of songs
+     * 
+     * @return song count
+     */
+    public int getSongCount() {
+<span class="fc" id="L98">        return songs.size();</span>
+    }
+
+    /**
+     * Song index lookup
+     * 
+     * @param song Song name
+     * @throws IllegalArgumentException If the index is null
+     * @return song index
+     */
+    public int getSongIndex(String song) {
+<span class="fc" id="L109">        Integer index = songIndex.get(song);</span>
+
+<span class="fc bfc" id="L111" title="All 2 branches covered.">        if (index == null) {</span>
+<span class="fc" id="L112">            throw new IllegalArgumentException(&quot;Error: Unknown song &quot; + song);</span>
+        }
+
+<span class="fc" id="L115">        return index;</span>
+    }
+
+    /**
+     * User index lookup
+     * 
+     * @param user User name
+     * @throws If the index is null
+     * @return user index
+     */
+    public int getUserIndex(String user) {
+<span class="fc" id="L126">        Integer index = userIndex.get(user);</span>
+
+<span class="fc bfc" id="L128" title="All 2 branches covered.">        if (index == null) {</span>
+<span class="fc" id="L129">            throw new IllegalArgumentException(&quot;Error: Unknown user &quot; + user);</span>
+        }
+
+<span class="fc" id="L132">        return index;</span>
+    }
+
+    /**
+     * Creates a SongProfile from a column
+     * 
+     * @param song Song name
+     * @return SongProfile
+     */
+    public SongProfile getSongProfile(String song) {
+<span class="fc" id="L142">        int column = getSongIndex(song);</span>
+<span class="fc" id="L143">        ArrayList&lt;Double&gt; ratings = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L145" title="All 2 branches covered.">        for (int user = 0; user &lt; users.size(); user++) {</span>
+<span class="fc" id="L146">            ratings.add(normalizedRatings.get(user).get(column));</span>
+        }
+
+<span class="fc" id="L149">        return new SongProfile(song, ratings);</span>
+    }
+
+    /**
+     * Creates a UserProfile from a row
+     * 
+     * @param user User name
+     * @return UserProfile
+     */
+    public UserProfile getUserProfile(String user) {
+<span class="fc" id="L159">        int row = getUserIndex(user);</span>
+<span class="fc" id="L160">        ArrayList&lt;Double&gt; ratings = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L162" title="All 2 branches covered.">        for (int song = 0; song &lt; songs.size(); song++) {</span>
+<span class="fc" id="L163">            ratings.add(normalizedRatings.get(row).get(song));</span>
+        }
+
+<span class="fc" id="L166">        return new UserProfile(user, ratings);</span>
+    }
+    /**
+     * Gets a normalized rating
+     * 
+     * @param userIndex row
+     * @param songIndex column
+     * @return normalized rating
+     */
+    public double getRating(int userIndex, int songIndex) {
+<span class="fc" id="L176">        return normalizedRatings.get(userIndex).get(songIndex);</span>
+    }
+
+    public boolean hasMissingRatings() {
+<span class="fc bfc" id="L180" title="All 2 branches covered.">        for (int user = 0; user &lt; getUserCount(); user++) {</span>
+<span class="fc bfc" id="L181" title="All 2 branches covered.">            for (int song = 0; song &lt; getSongCount(); song++) {</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">                if (Double.isNaN(getRating(user, song))) {</span>
+<span class="fc" id="L183">                    return true;</span>
+                }
+            }
+        }
+<span class="fc" id="L187">        return false;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

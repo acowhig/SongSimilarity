@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="TestUserFilter" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-22T00:32:49.485Z" hostname="MacBook-Air-330.local" time="0.001">
+  <properties/>
+  <testcase name="testRemoveUncooperativeUser()" classname="TestUserFilter" time="0.0"/>
+  <testcase name="testMixedUsers()" classname="TestUserFilter" time="0.0"/>
+  <testcase name="testEmptyUserRatings()" classname="TestUserFilter" time="0.0"/>
+  <testcase name="testExactlyTwoDistanceRatings()" classname="TestUserFilter" time="0.0"/>
+  <testcase name="testKeepCooperativeUser()" classname="TestUserFilter" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

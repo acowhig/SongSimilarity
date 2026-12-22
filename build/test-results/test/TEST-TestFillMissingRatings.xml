@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="TestFillMissingRatings" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-22T00:32:49.468Z" hostname="MacBook-Air-330.local" time="0.002">
+  <properties/>
+  <testcase name="testGetSongMean()" classname="TestFillMissingRatings" time="0.0"/>
+  <testcase name="testFillMissingRatingsUsesPrediction()" classname="TestFillMissingRatings" time="0.0"/>
+  <testcase name="testWeightedAverage()" classname="TestFillMissingRatings" time="0.0"/>
+  <testcase name="testGetNumUserRatings()" classname="TestFillMissingRatings" time="0.0"/>
+  <testcase name="testFillMissingRatingsUsesOriginalRating()" classname="TestFillMissingRatings" time="0.0"/>
+  <testcase name="getUserMean()" classname="TestFillMissingRatings" time="0.0"/>
+  <testcase name="testGetSongRatings()" classname="TestFillMissingRatings" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="TestCs214Project" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-22T00:32:49.439Z" hostname="MacBook-Air-330.local" time="0.026">
+  <properties/>
+  <testcase name="testInvalidInputFileType()" classname="TestCs214Project" time="0.003"/>
+  <testcase name="testRunRecommendation()" classname="TestCs214Project" time="0.014"/>
+  <testcase name="testInvalidFlag()" classname="TestCs214Project" time="0.0"/>
+  <testcase name="testRunSimilarity()" classname="TestCs214Project" time="0.001"/>
+  <testcase name="testRunPrediction()" classname="TestCs214Project" time="0.001"/>
+  <testcase name="testRunPlaylist()" classname="TestCs214Project" time="0.001"/>
+  <testcase name="testPlaylistInvalidK()" classname="TestCs214Project" time="0.0"/>
+  <testcase name="testRunSong()" classname="TestCs214Project" time="0.002"/>
+  <testcase name="testRunUser()" classname="TestCs214Project" time="0.001"/>
+  <testcase name="testTooFewArguments()" classname="TestCs214Project" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Error: invalid input file type
+Error: unsupported argument
+Error: File input was not found
+Error: too few arguments
+]]></system-err>
+</testsuite>

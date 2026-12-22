@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="TestKMeansCluster" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-22T00:32:49.470Z" hostname="MacBook-Air-330.local" time="0.003">
+  <properties/>
+  <testcase name="testclustersWithNaNRatings()" classname="TestKMeansCluster" time="0.001"/>
+  <testcase name="testClusterCountMatchesCentroids()" classname="TestKMeansCluster" time="0.0"/>
+  <testcase name="testEverySongAppearsOnce()" classname="TestKMeansCluster" time="0.0"/>
+  <testcase name="testClusterAllNaNSong()" classname="TestKMeansCluster" time="0.0"/>
+  <testcase name="testUnknownCentroidSong()" classname="TestKMeansCluster" time="0.001"/>
+  <testcase name="testSingleCluster()" classname="TestKMeansCluster" time="0.0"/>
+  <testcase name="testSongsAssignedToClusters()" classname="TestKMeansCluster" time="0.0"/>
+  <testcase name="testIdenticalSongsClusterTogether()" classname="TestKMeansCluster" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

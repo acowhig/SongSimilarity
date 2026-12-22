@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SimilarityTable.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SongSimilarity</a> &gt; <a href="index.source.html" class="el_package">default</a> &gt; <span class="el_source">SimilarityTable.java</span></div><h1>SimilarityTable.java</h1><pre class="source lang-java linenums">import java.util.ArrayList;
+import java.util.List;
+
+public class SimilarityTable&lt;T extends SimilarityComparable&gt; {
+    private final EuclideanSimilarity similarity;
+    private final List&lt;T&gt; items;
+<span class="fc" id="L7">    private final ArrayList&lt;ArrayList&lt;Double&gt;&gt; table = new ArrayList&lt;&gt;();</span>
+
+    /**
+     * Similarity table constructor
+     * 
+     * @param similarity Song similarity
+     * @param items List of songs
+     */
+<span class="fc" id="L15">    public SimilarityTable(List&lt;T&gt; items, EuclideanSimilarity similarity) {</span>
+<span class="fc" id="L16">        this.items = items;</span>
+<span class="fc" id="L17">        this.similarity = similarity;</span>
+<span class="fc" id="L18">    }</span>
+
+    public void makeSimilarityTable() {
+<span class="fc" id="L21">        int n = items.size();</span>
+
+<span class="fc" id="L23">        table.clear();</span>
+
+<span class="fc bfc" id="L25" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L26">            ArrayList&lt;Double&gt; row = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">            for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc" id="L28">                row.add(Double.NaN);</span>
+            }
+<span class="fc" id="L30">            table.add(row);</span>
+        }
+
+<span class="fc bfc" id="L33" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">            for (int j = i; j &lt; n; j++) {</span>
+<span class="fc" id="L35">                double distance = similarity.distance(items.get(i), items.get(j));</span>
+
+<span class="fc" id="L37">                table.get(i).set(j, distance);</span>
+<span class="fc" id="L38">                table.get(j).set(i, distance);</span>
+            }
+        }
+<span class="fc" id="L41">    }</span>
+
+    /**
+     * Song getter method
+     * 
+     * @return List of songs
+     */
+    public List&lt;T&gt; getItems() {
+<span class="fc" id="L49">        return items;</span>
+    }
+    
+    /**
+     * Row index getter method 
+     * 
+     * @param index Row index
+     * @return Multi song distance values
+     */
+    public List&lt;Double&gt; getRow(int index) {
+<span class="fc" id="L59">        return table.get(index);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

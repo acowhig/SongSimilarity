@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="TestUserProfile" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-22T00:32:49.486Z" hostname="MacBook-Air-330.local" time="0.001">
+  <properties/>
+  <testcase name="testUserProfileGetId()" classname="TestUserProfile" time="0.0"/>
+  <testcase name="testUserProfileNaNValue()" classname="TestUserProfile" time="0.0"/>
+  <testcase name="testUserProfileGetValue()" classname="TestUserProfile" time="0.0"/>
+  <testcase name="testUserProfileSize()" classname="TestUserProfile" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
