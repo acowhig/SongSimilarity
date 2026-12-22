@@ -179,6 +179,79 @@ SongD
 SongF
 ```
 
+## UML class diagram
+
+```mermaid
+classDiagram
+    direction LR
+
+    class Main
+    class CsvReader
+    class CsvWriter
+    class Rating
+    class RatingMatrix
+    class SongSummary
+    class StatisticsCalculator
+
+    class SimilarityComparable {
+        <<interface>>
+        +getId() String
+        +size() int
+        +getValue(index) double
+    }
+
+    class SongProfile
+    class UserProfile
+    class EuclideanSimilarity
+    class SimilarityTable~T~
+    class RatingPrediction
+
+    class Cluster
+    class KMeansClustering
+    class BuildPlaylist
+    class FillMissingRatings
+    class Normalizer
+    class UserFilter
+
+    Main --> CsvReader : reads ratings
+    Main --> CsvWriter : writes output
+    Main --> RatingMatrix : builds matrix
+    Main --> SimilarityTable : creates similarity
+    Main --> RatingPrediction : predicts ratings
+    Main --> KMeansClustering : clusters songs
+    Main --> BuildPlaylist : builds playlist
+    Main --> FillMissingRatings : fills missing ratings
+    Main --> Normalizer : normalizes ratings
+    Main --> UserFilter : filters users
+
+    CsvReader --> Rating : creates
+    CsvWriter --> RatingMatrix : writes
+    CsvWriter --> SimilarityTable : writes
+    CsvWriter --> RatingPrediction : writes
+    CsvWriter --> Cluster : writes recommendations
+
+    RatingMatrix --> SongProfile : creates
+    RatingMatrix --> UserProfile : creates
+    RatingMatrix --> RatingPrediction : supplies ratings
+
+    SongProfile ..|> SimilarityComparable : implements
+    UserProfile ..|> SimilarityComparable : implements
+
+    EuclideanSimilarity --> SimilarityComparable : compares
+    SimilarityTable~T~ o-- "0..*" SimilarityComparable : contains
+    SimilarityTable~T~ --> EuclideanSimilarity : uses
+    RatingPrediction --> RatingMatrix : reads
+    RatingPrediction --> SimilarityTable~UserProfile~ : reads similarity
+
+    KMeansClustering o-- "0..*" SongProfile : clusters
+    KMeansClustering *-- "0..*" Cluster : creates
+    Cluster o-- "0..*" SongProfile : contains
+    BuildPlaylist --> Cluster : selects songs
+    BuildPlaylist --> SongProfile : scores candidates
+
+    StatisticsCalculator --> SongSummary : supports
+```
+
 ## Implementation notes
 
 - Users are removed if their ratings do not show meaningful variation before similarity analysis.
